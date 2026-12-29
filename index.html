@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم الإدارة | رصد الطالب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#f4f7fb;color:#17233b}
+header{background:#123c69;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{margin:0;font-size:24px}.sub{opacity:.85;margin-top:4px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px;background:#fff;border-bottom:1px solid #dbe4ef;position:sticky;top:0}
+button{border:0;border-radius:10px;padding:10px 14px;background:#e8eff8;color:#123c69;font-weight:700;cursor:pointer}
+button.active{background:#123c69;color:#fff}main{padding:22px;max-width:1180px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card,.panel{background:#fff;border:1px solid #dbe4ef;border-radius:16px;padding:18px}
+.card b{font-size:34px;display:block;color:#123c69}.card span,.note{color:#5b6b82;line-height:1.8}
+.panel{margin-top:16px}table{width:100%;border-collapse:collapse}th,td{padding:11px;border-bottom:1px solid #e6edf5;text-align:right}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8e8;border-radius:10px;margin:6px 0 12px;font:inherit}
+.primary{background:#16794c;color:#fff}.hidden{display:none}
+</style></head><body>
+<header><div><h1>لوحة تحكم الإدارة</h1><div class="sub">مشروع رصد الطالب — التواصل بين المدرسة وأولياء الأمور</div></div><div>الإدارة</div></header>
+<nav><button class="active" onclick="show('dash',this)">لوحة المؤشرات</button><button onclick="show('students',this)">الطلاب والفصول</button><button onclick="show('excuses',this)">اعتماد الأعذار</button><button onclick="show('announce',this)">الإعلانات والطوارئ</button><button onclick="show('reports',this)">التقارير</button></nav>
+<main>
+<section class="panel" id="loginPanel"><h2>تسجيل دخول الإدارة</h2>
+<label>البريد الإلكتروني<input id="email" type="text" autocomplete="username"></label>
+<label>كلمة السر<input id="password" type="password" autocomplete="current-password"></label>
+<button class="primary" onclick="login()">دخول</button> <button onclick="logout()">خروج</button>
+<p class="note" id="loginMsg">سجل دخولك بحساب الإدارة الذي تنشئه في Supabase Authentication.</p></section>
+<section id="dash"><div class="cards">
+<div class="card"><b>—</b><span>نسبة حضور اليوم</span></div><div class="card"><b>—</b><span>الغائبون اليوم</span></div>
+<div class="card"><b>—</b><span>المتأخرون اليوم</span></div><div class="card"><b>—</b><span>أعذار معلقة</span></div></div>
+<div class="panel"><h2>أكثر الفصول غيابًا</h2><p class="note">تظهر هنا الفصول مرتبة حسب الغياب بعد ربط اللوحة بقاعدة Supabase وإدخال بيانات المدرسة.</p></div></section>
+<section id="students" class="hidden"><div class="panel"><h2>إدارة البيانات</h2>
+<h3>إضافة فصل</h3><label>اسم الفصل<input id="className" placeholder="مثال: أ"></label>
+<label>الصف<input id="gradeLevel" placeholder="مثال: الأول"></label>
+<label>العام الدراسي<input id="academicYear" placeholder="2026-2027"></label>
+<button class="primary" onclick="addClass()">حفظ الفصل</button><p class="note" id="classMsg"></p><hr>
+<h3>إضافة معلم أو ولي أمر</h3><label>الاسم<input id="userName"></label><label>رقم الهاتف<input id="userPhone" placeholder="مثال: 777000000"></label><label>الدور<select id="userRole"><option value="teacher">معلم</option><option value="parent">ولي أمر</option></select></label><button class="primary" onclick="addUser()">إنشاء الحساب وإرسال البيانات واتساب</button><p class="note" id="userMsg"></p>
+<h3>إضافة طالب</h3><label>اسم الطالب<input id="studentName" placeholder="مثال: محمد أحمد"></label><label>رقم الطالب<input id="studentCode" placeholder="student_code"></label>
+<label>رقم هاتف ولي الأمر<input id="parentPhone" placeholder="مثال: 777000000"></label><label>الفصل<select id="studentClass"><option value="">اختر الفصل</option></select></label><button class="primary" onclick="addStudent()">حفظ الطالب</button><p class="note" id="studentMsg"></p>
+<p class="note">تشمل: استيراد الطلاب، إدارة الفصول والمعلمين، وربط أولياء الأمور بأبنائهم.</p></div></section>
+<section id="excuses" class="hidden"><div class="panel"><h2>أعذار الغياب المعلقة</h2>
+<table><tr><th>الطالب</th><th>السبب</th><th>المرفق</th><th>الحالة</th><th>الإجراء</th></tr>
+<tr><td colspan="5">لا توجد أعذار بعد. عند اعتماد عذر يتحول سجل الحضور إلى excused تلقائيًا.</td></tr></table></div></section>
+<section id="announce" class="hidden"><div class="panel"><h2>مركز الإعلانات والطوارئ</h2>
+<label>الهدف<select><option>كامل المدرسة</option><option>صف محدد</option><option>فصل محدد</option></select></label>
+<label>العنوان<input id="annTitle" placeholder="عنوان الإعلان"></label><label>النص<textarea id="annBody" rows="4"></textarea></label>
+<label><input type="checkbox" style="width:auto"> إعلان عاجل</label><br><br><button class="primary" onclick="addAnnouncement()">إرسال الإعلان</button><p class="note" id="annMsg"></p></div></section>
+<section id="reports" class="hidden"><div class="panel"><h2>تصدير التقارير</h2>
+<p class="note">تقارير الحضور والغياب والأعذار والسلوك بصيغ PDF وExcel.</p><button>تصدير PDF</button> <button>تصدير Excel</button></div></section>
+<section><h3>إدارة المعلمين وأولياء الأمور والطلاب</h3>
+<button class="primary" onclick="loadPeople()">عرض البيانات</button>
+<div id="peopleList"></div></section>
+</main>
+<div class="panel" style="max-width:1180px;margin:0 auto 22px"><h2>حالة الربط بقاعدة Supabase</h2><p class="note" id="conn">جارٍ فحص الاتصال...</p></div>
+<script>
+const SUPABASE_URL='https://kizklwxjtrvrpxbebnqq.supabase.co';
+const SUPABASE_KEY='sb_publishable_cIVwY0n66GrfAzhuorQpRg_vsqbKi6O';
+fetch(SUPABASE_URL+'/rest/v1/classes?select=id,name,grade_level,academic_year',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}})
+.then(r=>r.json()).then(d=>{document.getElementById('conn').textContent='متصلة بنجاح بمشروع rasd-student. عدد الفصول المسجلة حاليًا: '+(Array.isArray(d)?d.length:0)})
+.catch(()=>{document.getElementById('conn').textContent='تعذر الاتصال، تحقق من الإنترنت ثم حدّث الصفحة.'});
+async function addUser(){
+ const pw=String(Math.floor(100000+Math.random()*900000)); const email=userPhone.value.replace(/[^0-9]/g,'')+'@rasd.app';
+ const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
+ const d=await r.json(); const id=d.id||(d.user&&d.user.id);
+ if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
+ const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
+ if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
+ userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
+ let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://muse.ai/files/1454152957788204/1806235770469540/xtnfqwfhgzyuc4sxjut3r0o2/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
+}
+</script><script>
+function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+async function addUser(){
+ const pw=String(Math.floor(100000+Math.random()*900000)); const email=userPhone.value.replace(/[^0-9]/g,'')+'@rasd.app';
+ const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
+ const d=await r.json(); const id=d.id||(d.user&&d.user.id);
+ if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
+ const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
+ if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
+ userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
+ let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://muse.ai/files/1454152957788204/1806235770469540/xtnfqwfhgzyuc4sxjut3r0o2/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
+}
+</script><script>
+function token(){return localStorage.getItem('sb_token')||''}
+function headers(){return {apikey:SUPABASE_KEY,Authorization:'Bearer '+(token()||SUPABASE_KEY),'Content-Type':'application/json',Prefer:'return=representation'}}
+async function login(){
+ const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:(email.value.trim().toLowerCase()==='admin'?'moharef77777@gmail.com':email.value.trim()),password:password.value})});
+ const d=await r.json();
+ if(d.access_token){localStorage.setItem('sb_token',d.access_token);localStorage.setItem('sb_user',d.user.id);loginMsg.textContent='تم تسجيل الدخول بنجاح.';loadClasses();loadExcuses();}
+ else loginMsg.textContent='فشل الدخول: '+(d.error_description||d.msg||'تحقق من البريد وكلمة السر');
+}
+function logout(){localStorage.removeItem('sb_token');localStorage.removeItem('sb_user');loginMsg.textContent='تم تسجيل الخروج.'}
+async function loadClasses(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/classes?select=*&order=grade_level,name',{headers:headers()});const d=await r.json();
+ if(Array.isArray(d)){studentClass.innerHTML='<option value="">اختر الفصل</option>'+d.map(c=>'<option value="'+c.id+'">'+c.grade_level+' / '+c.name+' / '+c.academic_year+'</option>').join('');}
+}
+async function addClass(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/classes',{method:'POST',headers:headers(),body:JSON.stringify({name:className.value,grade_level:gradeLevel.value,academic_year:academicYear.value})});
+ classMsg.textContent=r.ok?'تم حفظ الفصل.':'تعذر الحفظ، سجل دخول الإدارة أولًا وتحقق من البيانات.';loadClasses();
+}
+async function addStudent(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/students',{method:'POST',headers:headers(),body:JSON.stringify({full_name:studentName.value,student_code:studentCode.value,parent_phone:parentPhone.value,class_id:studentClass.value})});
+ studentMsg.textContent=r.ok?'تم حفظ الطالب.':'تعذر الحفظ، سجل دخول الإدارة واختر فصلًا.';
+}
+async function loadExcuses(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/absence_excuses?select=*&status=eq.pending&order=created_at.desc',{headers:headers()});const d=await r.json();
+ if(Array.isArray(d)&&d.length){document.querySelector('#excuses table').innerHTML='<tr><th>السبب</th><th>المرفق</th><th>الحالة</th><th>الإجراء</th></tr>'+d.map(e=>'<tr><td>'+e.reason+'</td><td>'+(e.attachment_url?'<a href="'+e.attachment_url+'" target="_blank">عرض</a>':'—')+'</td><td>معلق</td><td><button onclick="reviewExcuse(\''+e.id+'\',\'approved\')">اعتماد</button> <button onclick="reviewExcuse(\''+e.id+'\',\'rejected\')">رفض</button></td></tr>').join('');}
+}
+async function reviewExcuse(id,status){
+ await fetch(SUPABASE_URL+'/rest/v1/absence_excuses?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({status:status,reviewed_by:localStorage.getItem('sb_user'),reviewed_at:new Date().toISOString()})});
+ loadExcuses();
+}
+async function addAnnouncement(){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/announcements',{method:'POST',headers:headers(),body:JSON.stringify({created_by:localStorage.getItem('sb_user'),target_scope:'school',title:annTitle.value,body:annBody.value,is_urgent:false})});
+ annMsg.textContent=r.ok?'تم حفظ الإعلان.':'تعذر الحفظ، سجل دخول الإدارة أولًا.'; if(r.ok){window.open('https://wa.me/?text='+encodeURIComponent(annTitle.value+'\n'+annBody.value),'_blank');}
+}
+loadClasses();
+async function addUser(){
+ const pw=String(Math.floor(100000+Math.random()*900000)); const email=userPhone.value.replace(/[^0-9]/g,'')+'@rasd.app';
+ const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
+ const d=await r.json(); const id=d.id||(d.user&&d.user.id);
+ if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
+ const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
+ if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
+ userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
+ let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://muse.ai/files/1454152957788204/1806235770469540/xtnfqwfhgzyuc4sxjut3r0o2/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
+}
+
+async function loadPeople(){
+ const [u,st]=await Promise.all([
+  fetch(SUPABASE_URL+'/rest/v1/users?select=id,full_name,phone,role&order=role,phone',{headers:headers()}).then(r=>r.json()),
+  fetch(SUPABASE_URL+'/rest/v1/students?select=id,full_name,student_code,parent_phone,class_id&order=student_code',{headers:headers()}).then(r=>r.json())]);
+ let h='<h4>المعلمون وأولياء الأمور</h4>';
+ (Array.isArray(u)?u:[]).forEach(x=>{h+='<p>'+x.full_name+' — '+x.phone+' — '+(x.role==='teacher'?'معلم':x.role==='parent'?'ولي أمر':'مدير')+' <button onclick="editPerson(\''+x.id+'\')">تعديل</button> <button onclick="deletePerson(\''+x.id+'\')">حذف</button></p>';});
+ h+='<h4>الطلاب</h4>';
+ (Array.isArray(st)?st:[]).forEach(x=>{h+='<p>'+x.full_name+' — الرقم '+x.student_code+' — هاتف ولي الأمر '+x.parent_phone+' <button onclick="editStudent(\''+x.id+'\')">تعديل</button> <button onclick="deleteStudent(\''+x.id+'\')">حذف</button></p>';});
+ peopleList.innerHTML=h;
+}
+async function editPerson(id){
+ const name=prompt('الاسم الجديد'); if(!name)return;
+ const phone=prompt('رقم الهاتف الجديد'); if(!phone)return;
+ const r=await fetch(SUPABASE_URL+'/rest/v1/users?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({full_name:name,phone:phone})});
+ alert(r.ok?'تم التعديل':'تعذر التعديل، سجل دخول الإدارة أولًا'); loadPeople();
+}
+async function deletePerson(id){
+ if(!confirm('حذف هذا المستخدم نهائيًا؟'))return;
+ const r=await fetch(SUPABASE_URL+'/rest/v1/users?id=eq.'+id,{method:'DELETE',headers:headers()});
+ alert(r.ok?'تم الحذف':'تعذر الحذف، قد تكون له سجلات مرتبطة'); loadPeople();
+}
+async function editStudent(id){
+ const name=prompt('اسم الطالب الجديد'); if(!name)return;
+ const code=prompt('رقم الطالب الجديد'); if(!code)return;
+ const phone=prompt('رقم هاتف ولي الأمر الجديد'); if(!phone)return;
+ const r=await fetch(SUPABASE_URL+'/rest/v1/students?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({full_name:name,student_code:code,parent_phone:phone})});
+ alert(r.ok?'تم التعديل':'تعذر التعديل، سجل دخول الإدارة أولًا'); loadPeople();
+}
+async function deleteStudent(id){
+ if(!confirm('حذف هذا الطالب نهائيًا؟'))return;
+ const r=await fetch(SUPABASE_URL+'/rest/v1/students?id=eq.'+id,{method:'DELETE',headers:headers()});
+ alert(r.ok?'تم الحذف':'تعذر الحذف، قد تكون له سجلات مرتبطة'); loadPeople();
+}
+</script></body></html>
