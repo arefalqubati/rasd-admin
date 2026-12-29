@@ -69,7 +69,7 @@ fetch(SUPABASE_URL+'/rest/v1/classes?select=id,name,grade_level,academic_year',{
 .then(r=>r.json()).then(d=>{document.getElementById('conn').textContent='متصلة بنجاح بمشروع rasd-student. عدد الفصول المسجلة حاليًا: '+(Array.isArray(d)?d.length:0)})
 .catch(()=>{document.getElementById('conn').textContent='تعذر الاتصال، تحقق من الإنترنت ثم حدّث الصفحة.'});
 async function addUser(){
- const pw=String(Math.floor(100000+Math.random()*900000)); const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
+ const pw='123456'; const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
  const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
  const d=await r.json(); const id=d.id||(d.user&&d.user.id);
  if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
@@ -77,13 +77,13 @@ async function addUser(){
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
  userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
- const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://muse.ai/files/1454152957788204/1806235770469540/xtnfqwfhgzyuc4sxjut3r0o2/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://arefalqubati.github.io/rasd-admin/\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
 }
 </script><script>
 function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
 async function addUser(){
- const pw=String(Math.floor(100000+Math.random()*900000)); const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
+ const pw='123456'; const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
  const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
  const d=await r.json(); const id=d.id||(d.user&&d.user.id);
  if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
@@ -91,7 +91,7 @@ async function addUser(){
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
  userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
- const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://muse.ai/files/1454152957788204/1806235770469540/xtnfqwfhgzyuc4sxjut3r0o2/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://arefalqubati.github.io/rasd-admin/\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
 }
 </script><script>
@@ -130,7 +130,7 @@ async function addAnnouncement(){
 }
 loadClasses();
 async function addUser(){
- const pw=String(Math.floor(100000+Math.random()*900000)); const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
+ const pw='123456'; const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
  const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
  const d=await r.json(); const id=d.id||(d.user&&d.user.id);
  if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
@@ -138,7 +138,7 @@ async function addUser(){
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
  userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
- const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://muse.ai/files/1454152957788204/1806235770469540/xtnfqwfhgzyuc4sxjut3r0o2/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://arefalqubati.github.io/rasd-admin/\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
 }
 
