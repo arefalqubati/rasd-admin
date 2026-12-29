@@ -147,9 +147,9 @@ async function loadPeople(){
   fetch(SUPABASE_URL+'/rest/v1/users?select=id,full_name,phone,role&order=role,phone',{headers:headers()}).then(r=>r.json()),
   fetch(SUPABASE_URL+'/rest/v1/students?select=id,full_name,student_code,parent_phone,class_id&order=student_code',{headers:headers()}).then(r=>r.json())]);
  let h='<h4>المعلمون وأولياء الأمور</h4>';
- (Array.isArray(u)?u:[]).forEach(x=>{h+='<p>'+x.full_name+' — '+x.phone+' — '+(x.role==='teacher'?'معلم':x.role==='parent'?'ولي أمر':'مدير')+' <button onclick="editPerson(\''+x.id+'\')">تعديل</button> <button onclick="deletePerson(\''+x.id+'\')">حذف</button></p>';});
+ (Array.isArray(u)?u:[]).forEach(x=>{h+='<div style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 3px 10px rgba(18,60,105,.18)"><b>'+x.full_name+' — '+x.phone+' — '+(x.role==='teacher'?'معلم':x.role==='parent'?'ولي أمر':'مدير')+' <button onclick="editPerson(\''+x.id+'\')">تعديل</button> <button onclick="deletePerson(\''+x.id+'\')">حذف</button></div>';});
  h+='<h4>الطلاب</h4>';
- (Array.isArray(st)?st:[]).forEach(x=>{h+='<p>'+x.full_name+' — الرقم '+x.student_code+' — هاتف ولي الأمر '+x.parent_phone+' <button onclick="editStudent(\''+x.id+'\')">تعديل</button> <button onclick="deleteStudent(\''+x.id+'\')">حذف</button></p>';});
+ (Array.isArray(st)?st:[]).forEach(x=>{h+='<div style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 3px 10px rgba(18,60,105,.18)"><b>'+x.full_name+' — الرقم '+x.student_code+' — هاتف ولي الأمر '+x.parent_phone+' <button onclick="editStudent(\''+x.id+'\')">تعديل</button> <button onclick="deleteStudent(\''+x.id+'\')">حذف</button></div>';});
  peopleList.innerHTML=h;
 }
 async function editPerson(id){
