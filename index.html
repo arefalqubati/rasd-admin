@@ -84,11 +84,11 @@ async function loadClasses(){
  const r=await fetch(SUPABASE_URL+'/rest/v1/classes?select=*&order=grade_level,name',{headers:headers()});const d=await r.json();
  if(Array.isArray(d)){studentClass.innerHTML='<option value="">اختر الفصل</option>'+d.map(c=>'<option value="'+c.id+'">'+c.grade_level+' / '+c.name+' / '+c.academic_year+'</option>').join('');}
 }
-async function addClass(){ if(!className.value||!gradeLevel.value){classMsg.textContent='تنبيه: أدخل اسم الفصل والصف أولًا.';return;}
+async function addClass(){ if(!confirm('حفظ هذا الفصل؟'))return; if(!className.value||!gradeLevel.value){classMsg.textContent='تنبيه: أدخل اسم الفصل والصف أولًا.';return;}
  const r=await fetch(SUPABASE_URL+'/rest/v1/classes',{method:'POST',headers:headers(),body:JSON.stringify({name:className.value,grade_level:gradeLevel.value,academic_year:academicYear.value})});
  classMsg.textContent=r.ok?'تم حفظ الفصل.':'تعذر الحفظ، سجل دخول الإدارة أولًا وتحقق من البيانات.';loadClasses();
 }
-async function addStudent(){ if(!studentName.value||!studentCode.value||!studentClass.value){studentMsg.textContent='تنبيه: أدخل اسم الطالب ورقمه واختر الفصل.';return;}
+async function addStudent(){ if(!confirm('حفظ هذا الطالب؟'))return; if(!studentName.value||!studentCode.value||!studentClass.value){studentMsg.textContent='تنبيه: أدخل اسم الطالب ورقمه واختر الفصل.';return;}
  const r=await fetch(SUPABASE_URL+'/rest/v1/students',{method:'POST',headers:{...headers(),Prefer:'return=representation'},body:JSON.stringify({full_name:studentName.value,student_code:studentCode.value,parent_phone:parentPhone.value,class_id:studentClass.value})});
  if(r.ok){const st=(await r.json())[0];
   const parents=await fetch(SUPABASE_URL+'/rest/v1/users?select=id&phone=eq.'+parentPhone.value+'&role=eq.parent',{headers:headers()}).then(x=>x.json());
@@ -104,7 +104,7 @@ async function reviewExcuse(id,status){
  await fetch(SUPABASE_URL+'/rest/v1/absence_excuses?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({status:status,reviewed_by:localStorage.getItem('sb_user'),reviewed_at:new Date().toISOString()})});
  loadExcuses();
 }
-async function addAnnouncement(){ if(!annTitle.value||!annBody.value){annMsg.textContent='تنبيه: أدخل عنوان الإعلان ونصه.';return;}
+async function addAnnouncement(){ if(!confirm('إرسال هذا الإعلان؟'))return; if(!annTitle.value||!annBody.value){annMsg.textContent='تنبيه: أدخل عنوان الإعلان ونصه.';return;}
  const r=await fetch(SUPABASE_URL+'/rest/v1/announcements',{method:'POST',headers:headers(),body:JSON.stringify({created_by:localStorage.getItem('sb_user'),target_scope:annScope.value,target_id:annTarget.value||null,title:annTitle.value,body:annBody.value,is_urgent:annUrgent.checked})});
  annMsg.textContent=r.ok?'تم حفظ الإعلان.':'تعذر الحفظ، سجل دخول الإدارة أولًا.'; if(r.ok){window.open('https://wa.me/?text='+encodeURIComponent(annTitle.value+'\n'+annBody.value),'_blank');}
 }
