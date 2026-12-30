@@ -75,7 +75,7 @@ async function addUser(){
  if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
  const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
- userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
+ userMsg.textContent='تم إنشاء الحساب بنجاح، أرسل البيانات الآن.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
  const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
@@ -89,7 +89,7 @@ async function addUser(){
  if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
  const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
- userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
+ userMsg.textContent='تم إنشاء الحساب بنجاح، أرسل البيانات الآن.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
  const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
@@ -136,7 +136,7 @@ async function addUser(){
  if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
  const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
- userMsg.textContent='تم إنشاء الحساب. شغّل كود تأكيد البريد في SQL ثم أرسل البيانات.';
+ userMsg.textContent='تم إنشاء الحساب بنجاح، أرسل البيانات الآن.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
  const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
