@@ -52,9 +52,9 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 <table><tr><th>الطالب</th><th>السبب</th><th>المرفق</th><th>الحالة</th><th>الإجراء</th></tr>
 <tr><td colspan="5">لا توجد أعذار بعد. عند اعتماد عذر يتحول سجل الحضور إلى excused تلقائيًا.</td></tr></table></div></section>
 <section id="announce" class="hidden"><div class="panel"><h2>مركز الإعلانات والطوارئ</h2>
-<label>الهدف<select><option>كامل المدرسة</option><option>صف محدد</option><option>فصل محدد</option></select></label>
+<label>الهدف<select id="annScope"><option value="school">كامل المدرسة</option><option value="grade">صف محدد</option><option value="class">فصل محدد</option></select></label><label>رقم الصف أو الفصل<input id="annTarget" placeholder="اتركه فارغًا لكامل المدرسة"></label>
 <label>العنوان<input id="annTitle" placeholder="عنوان الإعلان"></label><label>النص<textarea id="annBody" rows="4"></textarea></label>
-<label><input type="checkbox" style="width:auto"> إعلان عاجل</label><br><br><button class="primary" onclick="addAnnouncement()">إرسال الإعلان</button><p class="note" id="annMsg"></p></div></section>
+<label><input id="annUrgent" type="checkbox" style="width:auto"> إعلان عاجل</label><br><br><button class="primary" onclick="addAnnouncement()">إرسال الإعلان</button><p class="note" id="annMsg"></p></div></section>
 <section id="reports" class="hidden"><div class="panel"><h2>تصدير التقارير</h2>
 <p class="note">تقارير الحضور والغياب والأعذار والسلوك بصيغ PDF وExcel.</p><button onclick="exportReport('pdf')">تصدير PDF</button> <button onclick="exportReport('excel')">تصدير Excel</button><p class="note" id="reportMsg"></p></div></section>
 <section><h3>إدارة المعلمين وأولياء الأمور والطلاب</h3>
@@ -101,7 +101,7 @@ async function reviewExcuse(id,status){
  loadExcuses();
 }
 async function addAnnouncement(){
- const r=await fetch(SUPABASE_URL+'/rest/v1/announcements',{method:'POST',headers:headers(),body:JSON.stringify({created_by:localStorage.getItem('sb_user'),target_scope:'school',title:annTitle.value,body:annBody.value,is_urgent:false})});
+ const r=await fetch(SUPABASE_URL+'/rest/v1/announcements',{method:'POST',headers:headers(),body:JSON.stringify({created_by:localStorage.getItem('sb_user'),target_scope:annScope.value,target_id:annTarget.value||null,title:annTitle.value,body:annBody.value,is_urgent:annUrgent.checked})});
  annMsg.textContent=r.ok?'تم حفظ الإعلان.':'تعذر الحفظ، سجل دخول الإدارة أولًا.'; if(r.ok){window.open('https://wa.me/?text='+encodeURIComponent(annTitle.value+'\n'+annBody.value),'_blank');}
 }
 loadClasses();
@@ -132,6 +132,7 @@ async function editPerson(id){
  const name=prompt('الاسم الجديد'); if(!name)return;
  const phone=prompt('رقم الهاتف الجديد'); if(!phone)return;
  const r=await fetch(SUPABASE_URL+'/rest/v1/users?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({full_name:name,phone:phone})});
+ if(r.ok){const cls=prompt('رقم الفصل لربط المعلم به (اتركه فارغًا إن لم يكن معلمًا)');if(cls){await fetch(SUPABASE_URL+'/rest/v1/class_teachers',{method:'POST',headers:headers(),body:JSON.stringify({class_id:cls,teacher_id:id,is_homeroom:true})});}}
  alert(r.ok?'تم التعديل':'تعذر التعديل، سجل دخول الإدارة أولًا'); loadPeople();
 }
 async function deletePerson(id){
