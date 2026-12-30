@@ -191,8 +191,8 @@ async function exportReport(type){
   reportMsg.textContent='تم تصدير التقرير.';
  }else{
   const w=window.open('','_blank');
-  w.document.write('<html dir="rtl"><body><h2>تقرير حضور رصد مدرستي</h2><table border="1" cellspacing="0" cellpadding="8"><tr><th>التاريخ</th><th>الحصة</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+r.attendance_date+'</td><td>'+r.period_number+'</td><td>'+r.status+'</td></tr>').join('')+'</table></table></body></html>');
-<script>function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}</script><script>setInterval(()=>{const c=document.getElementById("cards");if(c)c.scrollBy({left:280,behavior:"smooth"})},3000);</script></body></html>');
+  w.document.write('<html dir="rtl"><body><h2>تقرير حضور رصد مدرستي</h2><table border="1" cellspacing="0" cellpadding="8"><tr><th>التاريخ</th><th>الحصة</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+r.attendance_date+'</td><td>'+r.period_number+'</td><td>'+r.status+'</td></tr>').join('')+'</table></body></html>');
+(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}</script><script>setInterval(()=>{const c=document.getElementById("cards");if(c)c.scrollBy({left:280,behavior:"smooth"})},3000);</script></body></html>');
   w.document.close(); w.print();
  }
 }
