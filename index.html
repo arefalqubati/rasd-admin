@@ -36,8 +36,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 <button class="primary" onclick="login()">دخول</button> <button onclick="logout()">خروج</button>
 <p class="note" id="loginMsg">سجل دخولك بحساب الإدارة الذي تنشئه في Supabase Authentication.</p></section>
 <section id="dash"><div class="cards">
-<div class="card"><b>—</b><span>نسبة حضور اليوم</span></div><div class="card"><b>—</b><span>الغائبون اليوم</span></div>
-<div class="card"><b>—</b><span>المتأخرون اليوم</span></div><div class="card"><b>—</b><span>أعذار معلقة</span></div></div>
+<div class="card"><b id="indRate">—</b><span>نسبة حضور اليوم</span></div><div class="card"><b id="indAbsent">—</b><span>الغائبون اليوم</span></div>
+<div class="card"><b id="indLate">—</b><span>المتأخرون اليوم</span></div><div class="card"><b id="indExcuses">—</b><span>أعذار معلقة</span></div></div>
 <div class="panel"><h2>أكثر الفصول غيابًا</h2><p class="note">تظهر هنا الفصول مرتبة حسب الغياب بعد ربط اللوحة بقاعدة Supabase وإدخال بيانات المدرسة.</p></div></section>
 <section id="students" class="hidden"><div class="panel"><h2>إدارة البيانات</h2>
 <h3>إضافة فصل</h3><label>اسم الفصل<input id="className" placeholder="مثال: أ"></label>
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 <label>العنوان<input id="annTitle" placeholder="عنوان الإعلان"></label><label>النص<textarea id="annBody" rows="4"></textarea></label>
 <label><input type="checkbox" style="width:auto"> إعلان عاجل</label><br><br><button class="primary" onclick="addAnnouncement()">إرسال الإعلان</button><p class="note" id="annMsg"></p></div></section>
 <section id="reports" class="hidden"><div class="panel"><h2>تصدير التقارير</h2>
-<p class="note">تقارير الحضور والغياب والأعذار والسلوك بصيغ PDF وExcel.</p><button>تصدير PDF</button> <button>تصدير Excel</button></div></section>
+<p class="note">تقارير الحضور والغياب والأعذار والسلوك بصيغ PDF وExcel.</p><button onclick="exportReport('pdf')">تصدير PDF</button> <button onclick="exportReport('excel')">تصدير Excel</button><p class="note" id="reportMsg"></p></div></section>
 <section><h3>إدارة المعلمين وأولياء الأمور والطلاب</h3>
 <button class="primary" onclick="loadPeople()">عرض البيانات</button>
 <div id="peopleList"></div></section>
@@ -68,32 +68,8 @@ const SUPABASE_KEY='sb_publishable_cIVwY0n66GrfAzhuorQpRg_vsqbKi6O';
 fetch(SUPABASE_URL+'/rest/v1/classes?select=id,name,grade_level,academic_year',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}})
 .then(r=>r.json()).then(d=>{document.getElementById('conn').textContent='متصلة بنجاح بمشروع rasd-student. عدد الفصول المسجلة حاليًا: '+(Array.isArray(d)?d.length:0)})
 .catch(()=>{document.getElementById('conn').textContent='تعذر الاتصال، تحقق من الإنترنت ثم حدّث الصفحة.'});
-async function addUser(){
- const pw='123456'; const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
- const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
- const d=await r.json(); const id=d.id||(d.user&&d.user.id);
- if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
- const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
- if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
- userMsg.textContent='تم إنشاء الحساب بنجاح، أرسل البيانات الآن.';
- let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
- const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
- window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
-}
 </script><script>
 function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-async function addUser(){
- const pw='123456'; const email=userPhone.value.replace(/[^0-9]/g,'')+(userRole.value==='teacher'?'.teacher':'')+'@rasd.app';
- const r=await fetch(SUPABASE_URL+'/auth/v1/signup',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pw})});
- const d=await r.json(); const id=d.id||(d.user&&d.user.id);
- if(!id){userMsg.textContent='تعذر إنشاء الحساب، تحقق من البريد.';return;}
- const ins=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:headers(),body:JSON.stringify({id:id,full_name:userName.value,email:email,phone:userPhone.value,role:userRole.value})});
- if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
- userMsg.textContent='تم إنشاء الحساب بنجاح، أرسل البيانات الآن.';
- let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
- const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
- window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
-}
 </script><script>
 function token(){return localStorage.getItem('sb_token')||''}
 function headers(){return {apikey:SUPABASE_KEY,Authorization:'Bearer '+(token()||SUPABASE_KEY),'Content-Type':'application/json',Prefer:'return=representation'}}
@@ -183,4 +159,31 @@ async function refreshSession(){
  if(d.access_token){localStorage.setItem('sb_token',d.access_token);localStorage.setItem('sb_refresh',d.refresh_token||rt);}
 }
 refreshSession(); setInterval(refreshSession,30*60*1000);
+
+async function loadIndicators(){
+ const today=new Date().toISOString().slice(0,10);
+ const [att,exc]=await Promise.all([
+  fetch(SUPABASE_URL+'/rest/v1/attendance_logs?select=status&attendance_date=eq.'+today,{headers:headers()}).then(r=>r.json()),
+  fetch(SUPABASE_URL+'/rest/v1/absence_excuses?select=id&status=eq.pending',{headers:headers()}).then(r=>r.json())]);
+ const a=Array.isArray(att)?att:[];
+ const present=a.filter(x=>x.status==='present').length;
+ indRate.textContent=a.length?Math.round(present/a.length*100)+'%':'—';
+ indAbsent.textContent=a.filter(x=>x.status==='absent').length;
+ indLate.textContent=a.filter(x=>x.status==='late').length;
+ indExcuses.textContent=Array.isArray(exc)?exc.length:0;
+}
+async function exportReport(type){
+ const rows=await fetch(SUPABASE_URL+'/rest/v1/attendance_logs?select=attendance_date,period_number,status,notes&order=attendance_date.desc',{headers:headers()}).then(r=>r.json());
+ if(!Array.isArray(rows)||!rows.length){reportMsg.textContent='لا توجد بيانات حضور لتصديرها بعد.';return;}
+ if(type==='excel'){
+  const csv='التاريخ,الحصة,الحالة,ملاحظات\n'+rows.map(r=>[r.attendance_date,r.period_number,r.status,r.notes||''].join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='rasd-attendance.csv';a.click();
+  reportMsg.textContent='تم تصدير التقرير.';
+ }else{
+  const w=window.open('','_blank');
+  w.document.write('<html dir="rtl"><body><h2>تقرير حضور رصد الطالب</h2><table border="1" cellspacing="0" cellpadding="8"><tr><th>التاريخ</th><th>الحصة</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+r.attendance_date+'</td><td>'+r.period_number+'</td><td>'+r.status+'</td></tr>').join('')+'</table></body></html>');
+  w.document.close(); w.print();
+ }
+}
+loadIndicators();
 </script></body></html>
