@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة تحكم الإدارة | رصد الطالب</title>
+<title>لوحة تحكم الإدارة | رصد مدرستي</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#f4f7fb;color:#17233b}
 header{background:#123c69;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -27,12 +27,12 @@ label{font-weight:bold}
 .note{color:#2e7d32;font-weight:bold}
 table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e3f2fd}
 </style></head><body>
-<div style="background:linear-gradient(135deg,#123c69,#1e88e5);color:#fff;border-radius:18px;padding:22px;margin:16px;display:flex;align-items:center;gap:18px"><img src="app_icon.png" style="width:90px;height:90px;border-radius:20px"><div><h1 style="margin:0">رصد الطالب</h1><p style="margin:6px 0 0">جسر التواصل بين المدرسة وأولياء الأمور — حضور وغياب وواجبات وسلوك في مكان واحد</p></div></div><div style="display:flex;gap:12px;overflow-x:auto;padding:6px 16px 14px;scroll-snap-type:x mandatory">
+<div style="background:linear-gradient(135deg,#123c69,#1e88e5);color:#fff;border-radius:18px;padding:22px;margin:16px;display:flex;align-items:center;gap:18px"><img src="app_icon.png" style="width:90px;height:90px;border-radius:20px"><div><h1 style="margin:0">رصد مدرستي</h1><p style="margin:6px 0 0">جسر التواصل بين المدرسة وأولياء الأمور — حضور وغياب وواجبات وسلوك في مكان واحد</p></div></div><div style="display:flex;gap:12px;overflow-x:auto;padding:6px 16px 14px;scroll-snap-type:x mandatory">
 <div style="min-width:260px;background:linear-gradient(135deg,#ff9800,#ffb74d);color:#fff;border-radius:16px;padding:18px;scroll-snap-align:start"><b>تحضير سريع</b><p>حضور وغياب في أقل من ثلاثين ثانية</p></div>
 <div style="min-width:260px;background:linear-gradient(135deg,#43a047,#81c784);color:#fff;border-radius:16px;padding:18px;scroll-snap-align:start"><b>تنبيه فوري</b><p>يصل ولي الأمر تنبيه الغياب والتأخير</p></div>
 <div style="min-width:260px;background:linear-gradient(135deg,#8e24aa,#ba68c8);color:#fff;border-radius:16px;padding:18px;scroll-snap-align:start"><b>واجبات وسلوك</b><p>متابعة الواجبات ونقاط السلوك أولًا بأول</p></div>
 <div style="min-width:260px;background:linear-gradient(135deg,#00897b,#4db6ac);color:#fff;border-radius:16px;padding:18px;scroll-snap-align:start"><b>تواصل آمن</b><p>رسائل بين المعلم وولي الأمر في أوقات محددة</p></div>
-</div><header><div><h1>لوحة تحكم الإدارة</h1><div class="sub">مشروع رصد الطالب — التواصل بين المدرسة وأولياء الأمور</div></div><div>الإدارة</div></header>
+</div><header><div><h1>لوحة تحكم الإدارة</h1><div class="sub">مشروع رصد مدرستي — التواصل بين المدرسة وأولياء الأمور</div></div><div>الإدارة</div></header>
 <nav><button class="active" onclick="show('dash',this)">لوحة المؤشرات</button><button onclick="show('students',this)">الطلاب والفصول</button><button onclick="show('excuses',this)">اعتماد الأعذار</button><button onclick="show('announce',this)">الإعلانات والطوارئ</button><button onclick="show('reports',this)">التقارير</button></nav>
 <main>
 <section class="panel" id="loginPanel"><h2>تسجيل دخول الإدارة</h2>
@@ -123,7 +123,7 @@ async function addUser(){ if(!userName.value||userPhone.value.replace(/[^0-9]/g,
  if(!ins.ok){userMsg.textContent='تعذر إنشاء الحساب، لم تُرسل أي بيانات. سجل دخول الإدارة أولًا ثم حاول مجددًا.';return;}
  userMsg.textContent='تم إنشاء الحساب بنجاح، أرسل البيانات الآن.';
  let num=userPhone.value.replace(/[^0-9]/g,''); if(num.length===9)num='967'+num;
- const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد الطالب، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
+ const msg='السلام عليكم '+userName.value+'، أهلًا بك في تطبيق رصد مدرستي، تطبيق التواصل بين المدرسة وأولياء الأمور لمتابعة حضور الطالب وغيابه وواجباته وسلوكه والتواصل مع المعلم.\n\nرابط تحميل التطبيق: https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk\n\nبيانات دخولك:\nاسم المستخدم (رقم هاتفك): '+userPhone.value+'\nكلمة السر: '+pw;
  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(msg),'_blank');
 }
 
@@ -191,7 +191,7 @@ async function exportReport(type){
   reportMsg.textContent='تم تصدير التقرير.';
  }else{
   const w=window.open('','_blank');
-  w.document.write('<html dir="rtl"><body><h2>تقرير حضور رصد الطالب</h2><table border="1" cellspacing="0" cellpadding="8"><tr><th>التاريخ</th><th>الحصة</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+r.attendance_date+'</td><td>'+r.period_number+'</td><td>'+r.status+'</td></tr>').join('')+'</table></body></html>');
+  w.document.write('<html dir="rtl"><body><h2>تقرير حضور رصد مدرستي</h2><table border="1" cellspacing="0" cellpadding="8"><tr><th>التاريخ</th><th>الحصة</th><th>الحالة</th></tr>'+rows.map(r=>'<tr><td>'+r.attendance_date+'</td><td>'+r.period_number+'</td><td>'+r.status+'</td></tr>').join('')+'</table></body></html>');
   w.document.close(); w.print();
  }
 }
