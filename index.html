@@ -89,8 +89,12 @@ async function addClass(){
  classMsg.textContent=r.ok?'تم حفظ الفصل.':'تعذر الحفظ، سجل دخول الإدارة أولًا وتحقق من البيانات.';loadClasses();
 }
 async function addStudent(){
- const r=await fetch(SUPABASE_URL+'/rest/v1/students',{method:'POST',headers:headers(),body:JSON.stringify({full_name:studentName.value,student_code:studentCode.value,parent_phone:parentPhone.value,class_id:studentClass.value})});
- studentMsg.textContent=r.ok?'تم حفظ الطالب.':'تعذر الحفظ، سجل دخول الإدارة واختر فصلًا.';
+ const r=await fetch(SUPABASE_URL+'/rest/v1/students',{method:'POST',headers:{...headers(),Prefer:'return=representation'},body:JSON.stringify({full_name:studentName.value,student_code:studentCode.value,parent_phone:parentPhone.value,class_id:studentClass.value})});
+ if(r.ok){const st=(await r.json())[0];
+  const parents=await fetch(SUPABASE_URL+'/rest/v1/users?select=id&phone=eq.'+parentPhone.value+'&role=eq.parent',{headers:headers()}).then(x=>x.json());
+  if(st&&Array.isArray(parents)&&parents.length){await fetch(SUPABASE_URL+'/rest/v1/parent_student',{method:'POST',headers:headers(),body:JSON.stringify({parent_id:parents[0].id,student_id:st.id,relationship:'guardian',is_primary:true})});studentMsg.textContent='تم حفظ الطالب وربطه بولي أمره.';}
+  else studentMsg.textContent='تم حفظ الطالب. أنشئ حساب ولي أمره بنفس الرقم ليرتبط به.';
+ }else studentMsg.textContent='تعذر الحفظ، سجل دخول الإدارة واختر فصلًا.';
 }
 async function loadExcuses(){
  const r=await fetch(SUPABASE_URL+'/rest/v1/absence_excuses?select=*&status=eq.pending&order=created_at.desc',{headers:headers()});const d=await r.json();
@@ -138,7 +142,7 @@ async function editPerson(id){
 async function deletePerson(id){
  if(!confirm('حذف هذا المستخدم نهائيًا؟'))return;
  const r=await fetch(SUPABASE_URL+'/rest/v1/users?id=eq.'+id,{method:'DELETE',headers:headers()});
- alert(r.ok?'تم الحذف':'تعذر الحذف، قد تكون له سجلات مرتبطة'); loadPeople();
+ alert(r.ok?'تم حذف سجل المستخدم. لحذف حساب دخوله نهائيًا احذفه من Supabase Authentication.':'تعذر الحذف، قد تكون له سجلات مرتبطة'); loadPeople();
 }
 async function editStudent(id){
  const name=prompt('اسم الطالب الجديد'); if(!name)return;
@@ -150,7 +154,7 @@ async function editStudent(id){
 async function deleteStudent(id){
  if(!confirm('حذف هذا الطالب نهائيًا؟'))return;
  const r=await fetch(SUPABASE_URL+'/rest/v1/students?id=eq.'+id,{method:'DELETE',headers:headers()});
- alert(r.ok?'تم الحذف':'تعذر الحذف، قد تكون له سجلات مرتبطة'); loadPeople();
+ alert(r.ok?'تم حذف سجل المستخدم. لحذف حساب دخوله نهائيًا احذفه من Supabase Authentication.':'تعذر الحذف، قد تكون له سجلات مرتبطة'); loadPeople();
 }
 
 async function refreshSession(){
