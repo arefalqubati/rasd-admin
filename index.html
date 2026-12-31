@@ -81,7 +81,7 @@ function headers(){return {apikey:SUPABASE_KEY,Authorization:'Bearer '+(token()|
 async function login(){
  const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:(email.value.trim().toLowerCase()==='admin'?'moharef77777@gmail.com':email.value.trim()),password:password.value})});
  const d=await r.json();
- if(d.access_token){localStorage.setItem('sb_token',d.access_token);localStorage.setItem('sb_refresh',d.refresh_token||'');localStorage.setItem('sb_user',d.user.id);loginMsg.textContent='تم دخولك بنجاح، أهلًا بك.';showToast('تم دخولك بنجاح');loadClasses();loadExcuses();}
+ if(d.access_token){localStorage.setItem('sb_token',d.access_token);localStorage.setItem('sb_refresh',d.refresh_token||'');localStorage.setItem('sb_user',d.user.id);loginMsg.textContent='تم دخولك بنجاح، أهلًا بك.';showToast('تم دخولك بنجاح');loadClasses();loadExcuses();loadIndicators();}
  else loginMsg.textContent='فشل الدخول: '+(d.error_description||d.msg||'تحقق من البريد وكلمة السر');
 }
 function logout(){localStorage.removeItem('sb_token');localStorage.removeItem('sb_refresh');localStorage.removeItem('sb_user');loginMsg.textContent='تم تسجيل الخروج.'}
@@ -190,7 +190,7 @@ async function refreshSession(){
 refreshSession(); setInterval(refreshSession,30*60*1000);
 
 async function loadIndicators(){
- const today=new Date().toISOString().slice(0,10);
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Aden'});
  const [att,exc]=await Promise.all([
   fetch(SUPABASE_URL+'/rest/v1/attendance_logs?select=status&attendance_date=eq.'+today,{headers:headers()}).then(r=>r.json()),
   fetch(SUPABASE_URL+'/rest/v1/absence_excuses?select=id&status=eq.pending',{headers:headers()}).then(r=>r.json())]);
