@@ -138,11 +138,30 @@ async function loadPeople(){
  peopleList.innerHTML=h;
 }
 async function editPerson(id){
- const name=prompt('الاسم الجديد'); if(!name)return;
- const phone=prompt('رقم الهاتف الجديد'); if(!phone)return;
- const r=await fetch(SUPABASE_URL+'/rest/v1/users?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({full_name:name,phone:phone})});
- if(r.ok){const cls=prompt('رقم الفصل لربط المعلم به (اتركه فارغًا إن لم يكن معلمًا)');if(cls){await fetch(SUPABASE_URL+'/rest/v1/class_teachers',{method:'POST',headers:headers(),body:JSON.stringify({class_id:cls,teacher_id:id,is_homeroom:true})});}}
- alert(r.ok?'تم التعديل':'تعذر التعديل، سجل دخول الإدارة أولًا'); loadPeople();
+ const [person,classes,links]=await Promise.all([
+  fetch(SUPABASE_URL+'/rest/v1/users?select=full_name,phone,role&id=eq.'+id,{headers:headers()}).then(r=>r.json()).catch(()=>[]),
+  fetch(SUPABASE_URL+'/rest/v1/classes?select=id,name,grade_level,academic_year&order=grade_level,name',{headers:headers()}).then(r=>r.json()).catch(()=>[]),
+  fetch(SUPABASE_URL+'/rest/v1/class_teachers?select=class_id&teacher_id=eq.'+id,{headers:headers()}).then(r=>r.json()).catch(()=>[])]);
+ const old=document.getElementById('editPersonBox'); if(old)old.remove();
+ const box=document.createElement('div'); box.id='editPersonBox';
+ box.style.cssText='position:fixed;inset:0;background:rgba(18,60,105,.45);display:flex;align-items:center;justify-content:center;z-index:9998;padding:16px';
+ box.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;max-width:440px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.25)"><h3 style="margin-top:0">تعديل / ربط فصل</h3><label>الاسم الجديد<input id="editPersonName"></label><label>رقم الهاتف الجديد<input id="editPersonPhone"></label><label>فصل المعلم<select id="editPersonClass"><option value="">بدون ربط فصل</option></select></label><p class="note" id="editPersonMsg"></p><button class="primary" id="editPersonSave">حفظ التعديل</button> <button id="editPersonCancel">إلغاء</button></div>';
+ document.body.appendChild(box);
+ const nameInput=box.querySelector('#editPersonName'),phoneInput=box.querySelector('#editPersonPhone'),classSelect=box.querySelector('#editPersonClass'),msg=box.querySelector('#editPersonMsg');
+ if(Array.isArray(person)&&person[0]){nameInput.value=person[0].full_name||'';phoneInput.value=person[0].phone||'';}
+ (Array.isArray(classes)?classes:[]).forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.grade_level+' / '+c.name+' / '+c.academic_year;classSelect.appendChild(o);});
+ if(Array.isArray(links)&&links[0])classSelect.value=links[0].class_id;
+ box.querySelector('#editPersonCancel').onclick=()=>box.remove();
+ box.querySelector('#editPersonSave').onclick=async()=>{
+  if(!nameInput.value.trim()||!phoneInput.value.trim()){msg.textContent='تنبيه: أدخل الاسم ورقم الهاتف.';return;}
+  const r=await fetch(SUPABASE_URL+'/rest/v1/users?id=eq.'+id,{method:'PATCH',headers:headers(),body:JSON.stringify({full_name:nameInput.value.trim(),phone:phoneInput.value.trim()})});
+  if(!r.ok){msg.textContent='تعذر التعديل، سجل دخول الإدارة أولًا.';return;}
+  if(classSelect.value){
+   const link=await fetch(SUPABASE_URL+'/rest/v1/class_teachers',{method:'POST',headers:{...headers(),Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({class_id:classSelect.value,teacher_id:id,is_homeroom:true})});
+   if(!link.ok){msg.textContent='تم التعديل، وتعذر ربط الفصل. سجل دخول الإدارة وحاول مجددًا.';loadPeople();return;}
+  }
+  box.remove(); showToast('تم التعديل'); loadPeople();
+ };
 }
 async function deletePerson(id){
  if(!confirm('حذف هذا المستخدم نهائيًا؟'))return;
