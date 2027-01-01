@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 <section id="reports" class="hidden"><div class="panel"><h2>تصدير التقارير</h2>
 <p class="note">تقارير الحضور والغياب والأعذار والسلوك بصيغ PDF وExcel.</p><button onclick="exportReport('pdf')">تصدير PDF</button> <button onclick="exportReport('excel')">تصدير Excel</button><p class="note" id="reportMsg"></p></div></section>
 <section><h3>إدارة المعلمين وأولياء الأمور والطلاب</h3>
-<button class="primary" onclick="loadPeople()">عرض البيانات</button>
+<button class="primary" onclick="loadPeople()">عرض البيانات</button> <button onclick="shareAppLinks()">مشاركة رابط التحميل والفيديو التعليمي</button>
 <div id="peopleList"></div></section>
 </main>
 <div class="panel" style="max-width:1180px;margin:0 auto 22px"><h2>حالة الربط بقاعدة Supabase</h2><p class="note" id="conn">جارٍ فحص الاتصال...</p></div>
@@ -85,6 +85,12 @@ async function login(){
  else loginMsg.textContent='فشل الدخول: '+(d.error_description||d.msg||'تحقق من البريد وكلمة السر');
 }
 function logout(){localStorage.removeItem('sb_token');localStorage.removeItem('sb_refresh');localStorage.removeItem('sb_user');loginMsg.textContent='تم تسجيل الخروج.'}
+async function shareAppLinks(){
+ const text=['برنامج رصد مدرستي','','تحميل البرنامج:','https://github.com/arefalqubati/rasd-admin/releases/download/v1.0/rasd-student.apk','','الفيديو التعليمي:','https://youtu.be/B5fV-_iDeJA'].join(String.fromCharCode(10));
+ if(navigator.share){try{await navigator.share({title:'برنامج رصد مدرستي',text:text});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(text);showToast('تم نسخ رابطي التحميل والفيديو التعليمي');}
+ catch(e){window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');}
+}
 async function loadClasses(){
  const r=await fetch(SUPABASE_URL+'/rest/v1/classes?select=*&order=grade_level,name',{headers:headers()});const d=await r.json();
  if(Array.isArray(d)){studentClass.innerHTML='<option value="">اختر الفصل</option>'+d.map(c=>'<option value="'+c.id+'">'+c.grade_level+' / '+c.name+' / '+c.academic_year+'</option>').join('');}
